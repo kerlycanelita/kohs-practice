@@ -3,12 +3,12 @@ import { $, $$, MODE_ITEM, copy, item, rise } from './dom.js';
 import { activity } from './charts.js';
 import { figure } from './figure.js';
 import { geode, tint, wave } from './geode.js';
-import { ago, dress, swap, t } from './i18n.js';
+import { ago, dress, settle, swap, t } from './i18n.js';
 import { kits, ladder, steps } from './kits.js';
 import { live, news, refresh } from './live.js';
 import { lower, profile, renew, reopen, seek, versus } from './player.js';
 import { ACCENT, LIGHT, cheer, counters, hero, look, ranking, rows } from './ranking.js';
-import { listen, start, state } from './store.js';
+import { RELAY, listen, start, state } from './store.js';
 
 const open = (p) => p?.n && (location.hash = `#/p/${p.n}`);
 
@@ -89,6 +89,7 @@ start().then(() => {
   document.documentElement.classList.add('ready');
 });
 addEventListener('hashchange', route);
+settle(RELAY).then((changed) => changed && (build(), reopen()));
 
 $('#player').addEventListener('cancel', (e) => (e.preventDefault(), home(), lower()));
 $('#player .close').addEventListener('click', () => (home(), lower()));

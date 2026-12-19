@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- Every pose side by side, to look at what the figures hold. -->
+<html lang="en"><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="css/app.css">
+<style>body { display: grid; grid-template-columns: repeat(6, 1fr); background: #14091f; } figure { text-align: center; } canvas { width: 100%; height: 430px; }</style>
+<body><script type="module">
+  import { figure } from '../js/figure.js';
+  const q = new URLSearchParams(location.search);
+  const tries = q.get('try') && [-2.6, -2.1, -1.6, -1.1, -0.6, -0.2, 0.2, 0.6, 1.1, 1.6, 2.1, 2.6].map((v) => [q.get('try'), undefined, Number(q.get('yaw') ?? 0.9), v]);
+  for (const [pose, item, yaw, tilt] of tries || [['guard'], ['guard', 'diamond_sword', 0.9], ['archer'], ['spear'], ['storm'], ['totem'], ['guard', undefined, -1.1], ['idle', 'netherite_sword'], ['archer', undefined, 0.9], ['spear', undefined, 0.9], ['storm', undefined, 0.9], ['idle', 'golden_apple']]) {
+    const f = document.body.appendChild(document.createElement('figure')); const c = f.appendChild(document.createElement('canvas')); f.append(`${pose} ${item ?? ''} ${yaw ?? ''} ${tilt ?? ''}`);
+    figure(c, { skin: 'assets/brand/zyme.png', pose, ...(item && { item }), ...(tilt !== undefined && { tilt }), yaw: yaw ?? 0, follow: false, rim: '#B056FF', zoom: 0.8, low: 20 });
+  }
+</script></body></html>

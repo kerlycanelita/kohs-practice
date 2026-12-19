@@ -1,5 +1,5 @@
 /** Every word of the page in Spanish and English, and how numbers and times are said in each. */
-const WORDS = {
+export const WORDS = {
   es: {
     title: 'KoHs Practice · Clasificación en vivo', skip: 'Saltar al contenido',
     rank: 'Clasificación', live: 'En vivo', ladder: 'Rangos', kits: 'Kits', activity: 'Actividad', play: 'Jugar', search: 'Buscar jugador',
@@ -22,10 +22,10 @@ const WORDS = {
     'e.game': '{a} ganó a {b}', 'e.ranked': 'Ranked', 'e.unranked': 'Unranked', 'e.left': 'no volvió', 'e.rank': '{a} sube a {t}',
     'ladder.lead': 'Quince peldaños, de LT5 a HT1. Cada uno se llena con 100 puntos.', 'ladder.here': 'Quién está en cada peldaño de {m}', 'ladder.free': 'Libre',
     'ladder.1': 'Gana puntos', 'ladder.1b': 'Entre 5 y 45 por victoria: más cuanto mayor sea el rango de tu rival. Perder contra alguien mejor solo quita 5.', 'ladder.2': 'Pasa el test', 'ladder.2b': 'Con 100 puntos tu siguiente ranked es un tier test. Si lo ganas, subes; si no, vuelves a 70.', 'ladder.3': 'Nunca bajas', 'ladder.3b': 'Puedes perder puntos, pero el rango que ganas es tuyo.',
-    'kits.lead': 'En ranked los dos pelean con lo mismo. Mira qué se queda fuera y qué se transforma.', 'kits.any': 'Un kit cualquiera', 'kits.ranked': 'El mismo en ranked', 'kits.order': 'El orden es siempre el tuyo: solo cambia el contenido.', 'kits.out': 'Se quita', 'kits.turn': 'Se transforma', 'kits.rules': 'Reglas de ranked', 'kits.source': 'Basado en los kits que usan las listas de rangos de la comunidad.', 'kits.hint': 'Pasa por un objeto para ver qué es.',
+    'kits.lead': 'En ranked los dos pelean con lo mismo. Mira qué se queda fuera y qué se transforma.', 'kits.any': 'Un kit cualquiera', 'kits.ranked': 'El mismo en ranked', 'kits.order': 'El orden es siempre el tuyo: solo cambia el contenido.', 'kits.out': 'Se quita', 'kits.turn': 'Se transforma', 'kits.rules': 'Reglas de ranked', 'kits.source': 'Basado en los kits que usan las listas de rangos de la comunidad.', 'kits.hint': 'Pasa por un objeto o tócalo para ver qué lleva.',
     'act.lead': 'Lo que se ha jugado desde que abrió el practice.', 'act.games': 'partidas', 'act.rounds': 'rondas', 'act.kills': 'kills en el Sandbox', 'act.players': 'jugadores', 'act.days': 'Partidas por día', 'act.dayKills': 'Kills en el Sandbox por día', 'act.dayPlayers': 'Jugadores distintos por día', 'act.hours': 'A qué hora se juega', 'act.hoursSub': 'Minutos jugados a cada hora, en tu horario', 'act.maps': 'Mapas más jugados', 'act.modes': 'Reparto por modo', 'act.table': 'Ver como tabla', 'act.chart': 'Ver como gráfica', 'act.day': 'Día', 'act.none': 'Aún no hay datos: se empiezan a apuntar ahora.',
     'play.title': 'Entra y busca tu sitio', 'play.lead': 'Gratis, desde cualquier versión de Java a partir de la 1.21 y desde Bedrock.', 'play.java': 'Java', 'play.bedrock': 'Bedrock', 'play.port': 'puerto {n}', copy: 'Copiar', copied: 'Copiado', 'play.discord': 'Discord', 'play.web': 'En el juego, /web te trae a tu perfil.',
-    'foot.note': 'KoHs Practice no es un producto oficial de Minecraft ni está aprobado por Mojang o Microsoft.',
+    'foot.note': 'No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado a ellos. Las imágenes de los objetos son de Mojang.',
     'p.close': 'Cerrar', 'p.compare': 'Comparar', 'p.copy': 'Copiar enlace', 'p.drag': 'Arrastra para girar', 'p.none': 'No encontramos a {n}', 'p.noneSub': 'Puede que aún no haya jugado, o que el nombre esté escrito de otra forma.', 'p.since': 'Desde {t}',
     'p.next': 'Faltan {n} puntos para el test de {t}', 'p.test': 'Listo para el test de {t}', 'p.top': 'En lo más alto', 'p.unplayed': 'Sin jugar', 'p.form': 'Cómo le va', 'p.formSub': 'Cada barra es una ranked, la más reciente a la derecha', 'p.path': 'Su subida', 'p.pathSub': 'Rango y puntos después de cada ranked', 'p.history': 'Partidas', 'p.rivals': 'Rivales', 'p.maps': 'Mapas', 'p.sand': 'Sandbox', 'p.noGames': 'Todavía no ha jugado ninguna ranked.', 'p.won': 'Victoria', 'p.lost': 'Derrota', 'p.leftGame': 'Por abandono', 'p.start': 'Al empezar',
     'v.title': 'Cara a cara', 'v.pick': 'Elige con quién comparar a {n}', 'v.never': 'Aún no se han enfrentado.', 'v.met': 'Se han enfrentado {n} veces', 'v.met1': 'Se han enfrentado una vez', 'v.swap': 'Cambiar rival', 'v.even': 'Igualados', 'v.wins': 'Victorias', 'v.rate': 'Partidas ganadas',
@@ -55,10 +55,10 @@ const WORDS = {
     'e.game': '{a} beat {b}', 'e.ranked': 'Ranked', 'e.unranked': 'Unranked', 'e.left': 'never came back', 'e.rank': '{a} climbs to {t}',
     'ladder.lead': 'Fifteen steps, from LT5 to HT1. Each one fills with 100 points.', 'ladder.here': 'Who stands on each {m} step', 'ladder.free': 'Free',
     'ladder.1': 'Earn points', 'ladder.1b': 'Between 5 and 45 a win: more the higher your opponent is. Losing to someone better only takes 5.', 'ladder.2': 'Pass the test', 'ladder.2b': 'At 100 points your next ranked game is a tier test. Win it and you climb; lose it and you are back at 70.', 'ladder.3': 'Never fall', 'ladder.3b': 'You can lose points, but the rank you win is yours.',
-    'kits.lead': 'In ranked both fight with the same things. See what stays out and what turns into something else.', 'kits.any': 'Any kit', 'kits.ranked': 'The same one in ranked', 'kits.order': 'The order is always yours: only what is in it changes.', 'kits.out': 'Taken out', 'kits.turn': 'Turned into', 'kits.rules': 'Ranked rules', 'kits.source': 'Based on the kits the community tier lists test with.', 'kits.hint': 'Point at an item to see what it is.',
+    'kits.lead': 'In ranked both fight with the same things. See what stays out and what turns into something else.', 'kits.any': 'Any kit', 'kits.ranked': 'The same one in ranked', 'kits.order': 'The order is always yours: only what is in it changes.', 'kits.out': 'Taken out', 'kits.turn': 'Turned into', 'kits.rules': 'Ranked rules', 'kits.source': 'Based on the kits the community tier lists test with.', 'kits.hint': 'Point at an item or tap it to see what it has.',
     'act.lead': 'Everything played since the practice opened.', 'act.games': 'games', 'act.rounds': 'rounds', 'act.kills': 'Sandbox kills', 'act.players': 'players', 'act.days': 'Games a day', 'act.dayKills': 'Sandbox kills a day', 'act.dayPlayers': 'Different players a day', 'act.hours': 'When people play', 'act.hoursSub': 'Minutes played at each hour, in your time', 'act.maps': 'Most played maps', 'act.modes': 'Games by mode', 'act.table': 'See as a table', 'act.chart': 'See as a chart', 'act.day': 'Day', 'act.none': 'No data yet: it starts being written down now.',
     'play.title': 'Come in and find your place', 'play.lead': 'Free, from any Java version since 1.21 and from Bedrock.', 'play.java': 'Java', 'play.bedrock': 'Bedrock', 'play.port': 'port {n}', copy: 'Copy', copied: 'Copied', 'play.discord': 'Discord', 'play.web': 'In the game, /web brings you to your profile.',
-    'foot.note': 'KoHs Practice is not an official Minecraft product, nor approved by Mojang or Microsoft.',
+    'foot.note': 'Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Item pictures belong to Mojang.',
     'p.close': 'Close', 'p.compare': 'Compare', 'p.copy': 'Copy link', 'p.drag': 'Drag to turn', 'p.none': 'We could not find {n}', 'p.noneSub': 'Maybe they have not played yet, or the name is spelled another way.', 'p.since': 'Since {t}',
     'p.next': '{n} points to the {t} test', 'p.test': 'Ready for the {t} test', 'p.top': 'At the very top', 'p.unplayed': 'Not played', 'p.form': 'How it is going', 'p.formSub': 'Each bar is a ranked game, the latest on the right', 'p.path': 'Their climb', 'p.pathSub': 'Rank and points after each ranked game', 'p.history': 'Games', 'p.rivals': 'Rivals', 'p.maps': 'Maps', 'p.sand': 'Sandbox', 'p.noGames': 'No ranked games yet.', 'p.won': 'Win', 'p.lost': 'Loss', 'p.leftGame': 'Dropped out', 'p.start': 'At the start',
     'v.title': 'Head to head', 'v.pick': 'Choose who to compare {n} with', 'v.never': 'They have not met yet.', 'v.met': 'They have met {n} times', 'v.met1': 'They have met once', 'v.swap': 'Change opponent', 'v.even': 'Even', 'v.wins': 'Wins', 'v.rate': 'Win rate',
@@ -80,7 +80,35 @@ const keep = (() => {
     return null;
   }
 })();
-export let lang = keep?.getItem('lang') ?? (navigator.languages?.some((l) => l.startsWith('es')) ? 'es' : 'en');
+
+/**
+ * English for everyone, Spanish where Spanish is spoken: told at once by the clock of the computer, and then by the country the
+ * visit comes from. Whoever chooses with the button keeps what they chose.
+ */
+const SPANISH = new Set('AR BO CL CO CR CU DO EC ES GQ GT HN MX NI PA PE PR PY SV UY VE'.split(' '));
+const CLOCKS = /^(America\/(Argentina\/.+|Buenos_Aires|Catamarca|Cordoba|Jujuy|Mendoza|Rosario|La_Paz|Santiago|Punta_Arenas|Coyhaique|Bogota|Costa_Rica|Havana|Santo_Domingo|Guayaquil|El_Salvador|Guatemala|Tegucigalpa|Mexico_City|Cancun|Merida|Monterrey|Matamoros|Chihuahua|Ciudad_Juarez|Ojinaga|Hermosillo|Mazatlan|Bahia_Banderas|Tijuana|Ensenada|Santa_Isabel|Managua|Panama|Asuncion|Lima|Puerto_Rico|Montevideo|Caracas)|Pacific\/(Easter|Galapagos)|Europe\/Madrid|Atlantic\/Canary|Africa\/(Ceuta|Malabo))$/;
+const spoken = (country) => (SPANISH.has(country) ? 'es' : 'en');
+const guess = () => {
+  const country = keep?.getItem('country');
+  if (country) return spoken(country);
+  return CLOCKS.test(Intl.DateTimeFormat().resolvedOptions().timeZone ?? '') ? 'es' : 'en';
+};
+export let lang = keep?.getItem('lang') ?? guess();
+/** Asks where the visit comes from; true if that changed the language. Only the country comes back, and nothing is kept there. */
+export async function settle(relay) {
+  if (keep?.getItem('lang')) return false;
+  try {
+    const { country } = await (await fetch(`${relay}/where`)).json();
+    if (!country) return false;
+    keep?.setItem('country', country);
+    if (spoken(country) === lang) return false;
+    lang = spoken(country);
+    dress();
+    return true;
+  } catch {
+    return false;
+  }
+}
 export const t = (key, vars) => {
   const s = WORDS[lang][key] ?? WORDS.en[key] ?? key;
   return vars ? s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '') : s;

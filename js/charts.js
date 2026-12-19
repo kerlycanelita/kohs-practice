@@ -79,7 +79,7 @@ export function columns(box, data, { color = MARK.one, unit, every = 1 }) {
 export function bars(box, rows, unit) {
   const max = Math.max(1, ...rows.map((r) => r.v));
   box.replaceChildren(h('div', { class: 'bars' }, rows.map((r, i) => h('div', { class: 'barrow', title: `${r.name}: ${num(r.v)} ${unit}` },
-    h('span', null, r.icon ? item(r.icon, 24) : null, r.name), h('i', { style: { '--w': r.v / max, '--c': r.color ?? MARK.one, '--d': `${i * 60}ms` } }), h('b', null, num(r.v))))));
+    h('span', null, r.icon ? item(r.icon, 32) : null, r.name), h('i', { style: { '--w': r.v / max, '--c': r.color ?? MARK.one, '--d': `${i * 60}ms` } }), h('b', null, num(r.v))))));
 }
 
 /** A player's climb: where they stood after each ranked game. */

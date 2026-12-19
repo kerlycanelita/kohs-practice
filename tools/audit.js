@@ -5,7 +5,7 @@ window.audit = (root = document.querySelector('dialog[open]') ?? document.body) 
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode()); ) {
     const e = n.parentElement;
-    if (!n.data.trim() || e.closest('script,style,noscript,[aria-hidden=true],.skip,.hint') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (!n.data.trim() || e.closest('script,style,noscript,[aria-hidden=true],.skip,.hint,.tip') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     const r = document.createRange();
     r.selectNodeContents(n);
     for (const b of r.getClientRects()) {

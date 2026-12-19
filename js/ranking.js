@@ -174,7 +174,7 @@ function fill(cell, p, s) {
   const c = cell.dataset.c;
   const put = (text) => cell.textContent !== text && (cell.textContent = text);
   if (c === 'tier') {
-    if (cell.tier_ !== s.tier + s.mode) ((cell.tier_ = s.tier + s.mode), cell.replaceChildren(tier(s.tier), view.mode === 'all' ? item(MODE_ITEM[s.mode], 24) : ''));
+    if (cell.tier_ !== s.tier + s.mode) ((cell.tier_ = s.tier + s.mode), cell.replaceChildren(tier(s.tier), view.mode === 'all' ? item(MODE_ITEM[s.mode], 32) : ''));
   } else if (c === 'points') {
     if (!cell.firstChild) cell.append(h('b'), h('i', { class: 'gauge' }, h('i')));
     run(cell.firstChild, view.mode === 'all' ? s.climb : s.points);

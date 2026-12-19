@@ -1,5 +1,6 @@
 /** The ladder of ranks, and the kits: what one may bring, and what ranked takes out of it or turns into something else. */
 import { $, $$, GLIDE, MODE_ITEM, choice, h, head, item, name, still, tier } from './dom.js';
+import { APPLIED, DAMAGE, EFFECTS, ENCHANTS, ITEMS, PACE } from './names.js';
 import { lang, t } from './i18n.js';
 import { MODES, TIERS, climb, state } from './store.js';
 
@@ -42,20 +43,6 @@ export function steps(asked) {
 
 // ---------------------------------------------------------------------------------------------- the kits
 
-/** Names in both languages, and what is written under them. */
-const N = {
-  netherite_sword: ['Espada de netherita', 'Netherite Sword'], diamond_sword: ['Espada de diamante', 'Diamond Sword'], netherite_axe: ['Hacha de netherita', 'Netherite Axe'], netherite_pickaxe: ['Pico de netherita', 'Netherite Pickaxe'],
-  helmet: ['Casco', 'Helmet'], chestplate: ['Peto', 'Chestplate'], leggings: ['Grebas', 'Leggings'], boots: ['Botas', 'Boots'],
-  splash_healing: ['Poción arrojadiza de curación II', 'Splash Potion of Healing II'], splash_strength: ['Poción arrojadiza de fuerza II', 'Splash Potion of Strength II'], splash_speed: ['Poción arrojadiza de velocidad II', 'Splash Potion of Swiftness II'],
-  splash_fire: ['Poción arrojadiza de resistencia al fuego', 'Splash Potion of Fire Resistance'], potion_strength: ['Poción de fuerza II', 'Potion of Strength II'],
-  totem: ['Tótem de la inmortalidad', 'Totem of Undying'], golden_apple: ['Manzana dorada', 'Golden Apple'], xp_bottle: ['Frasco de experiencia', "Bottle o' Enchanting"], ender_pearl: ['Perla de ender', 'Ender Pearl'],
-  obsidian: ['Obsidiana', 'Obsidian'], respawn_anchor: ['Nexo de reaparición', 'Respawn Anchor'], glowstone: ['Piedra luminosa', 'Glowstone'], end_crystal: ['Cristal del End', 'End Crystal'],
-  crossbow: ['Ballesta', 'Crossbow'], slow_arrow: ['Flecha de caída lenta', 'Arrow of Slow Falling'], shield: ['Escudo', 'Shield'], steak: ['Filete', 'Steak'],
-};
-const E = {
-  p: ['Protección', 'Protection'], bp: ['Protección contra explosiones', 'Blast Protection'], u: ['Irrompibilidad', 'Unbreaking'], m: ['Reparación', 'Mending'], ff: ['Caída de pluma', 'Feather Falling'], s: ['Filo', 'Sharpness'],
-  fa: ['Aspecto ígneo', 'Fire Aspect'], sw: ['Barrido', 'Sweeping Edge'], kb: ['Empuje', 'Knockback'], e: ['Eficiencia', 'Efficiency'], qc: ['Carga rápida', 'Quick Charge'], ms: ['Multidisparo', 'Multishot'],
-};
 const R = ['', 'I', 'II', 'III', 'IV', 'V'];
 const say = (pair) => pair[lang === 'es' ? 0 : 1];
 /** An item of a kit: what, how many, its enchantments; `to` what ranked makes of it (null: nothing is left). */
@@ -117,34 +104,77 @@ export function kits() {
   }, { threshold: 0.6 }).observe($('#kits .bag'));
 }
 
-const what = (x) => {
-  const m = x.id.match(/^(netherite|diamond)_(helmet|chestplate|leggings|boots)$/);
-  const base = m ? `${say(N[m[2]])} ${lang === 'es' ? `de ${m[1] === 'diamond' ? 'diamante' : 'netherita'}` : ''}`.trim() : say(N[x.id]);
-  return m && lang !== 'es' ? `${m[1] === 'diamond' ? 'Diamond' : 'Netherite'} ${base}` : base;
-};
-const enchants = (e) => Object.entries(e ?? {}).filter(([, l]) => l).map(([k, l]) => `${say(E[k])}${k === 'm' ? '' : ` ${R[l]}`}`);
+/** The order the game lists enchantments in, and those with a single level. */
+const ORDER = ['s', 'sw', 'ms', 'fa', 'kb', 'p', 'bp', 'ff', 'e', 'qc', 'u', 'm'];
+const SINGLE = new Set(['m', 'ms']);
+/** What is in each bottle: effect, level, how long; and what it does to whoever drinks it. */
+const BREW = { splash_healing: ['healing', 2], splash_strength: ['strength', 2, '1:30', 6], potion_strength: ['strength', 2, '1:30', 6], splash_speed: ['speed', 2, '1:30', 40], splash_fire: ['fire', 1, '8:00'], slow_arrow: ['slow', 1, '0:30'] };
+const UNCOMMON = new Set(['totem', 'xp_bottle']);
+
+/** The lines of an item's label, as the game writes them, each with its colour. */
+function label(x) {
+  const of = Object.entries(x.ench ?? {}).filter(([, l]) => l).sort(([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b));
+  const lines = [[say(ITEMS[x.id]), of.length ? 'aqua' : UNCOMMON.has(x.id) ? 'yellow' : '']];
+  for (const [e, l] of of) lines.push([`${say(ENCHANTS[e])}${SINGLE.has(e) ? '' : ` ${R[l]}`}`, 'gray']);
+  const b = BREW[x.id];
+  if (b) {
+    lines.push([`${say(EFFECTS[b[0]])}${b[1] > 1 ? ` ${R[b[1]]}` : ''}${b[2] ? ` (${b[2]})` : ''}`, 'blue']);
+    if (b[3]) {
+      const [name, much] = [say(b[0] === 'speed' ? PACE : DAMAGE), `+${b[3]}${b[0] === 'speed' ? (lang === 'es' ? ' %' : '%') : ''}`];
+      lines.push([], [say(APPLIED), 'purple'], [lang === 'es' ? `${name}: ${much}` : `${much} ${name}`, 'blue']);
+    }
+  }
+  return lines;
+}
+
+/** How wide an item of the bag is on each screen: the same steps as --g in the styles. */
+const FIT = '(max-width: 600px) 32px, (max-width: 800px) 48px, 64px';
+const shown = (x) => [item(x.id, 64, { shine: !!x.ench, fit: FIT }), ...(x.n > 1 ? [h('b', null, String(x.n))] : [])];
 
 function cell(x) {
   if (!x) return h('span', { class: 'cell' });
-  const c = h('button', { type: 'button', class: `cell full${x.to === undefined ? '' : x.to ? ' turns' : ' goes'}` }, h('span', { class: `thing${/^netherite_(h|c|l|b)/.test(x.id) ? ' dusk' : ''}` }, item(x.id, 48), x.n > 1 ? h('b', null, String(x.n)) : null));
+  const c = h('button', { type: 'button', class: `cell full${x.to === undefined ? '' : x.to ? ' turns' : ' goes'}`, 'aria-label': say(ITEMS[x.id]) }, h('span', { class: 'thing' }, shown(x)));
   c.x = x;
-  c.addEventListener('pointerenter', () => point(c));
-  c.addEventListener('focus', () => point(c));
+  c.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && point(c, e));
+  c.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && point(null));
   c.addEventListener('click', () => point(c));
-  c.addEventListener('pointerleave', () => point(null));
+  c.addEventListener('focus', () => c.matches(':focus-visible') && point(c));
   c.addEventListener('blur', () => point(null));
   return c;
 }
 
-/** What an item is, in the plate beside the bag. */
-function point(c) {
-  const box = $('#kits .about');
-  for (const e of $$('#kits .cell.at')) e.classList.remove('at');
-  if (!c) return box.replaceChildren(h('p', null, t('kits.hint')));
+/** The label of an item, beside the pointer as in the game; with a finger or the keyboard, beside the item. */
+let tip;
+let told = '';
+function point(c, at) {
+  if (!tip) {
+    tip = document.body.appendChild(h('div', { class: 'tip', role: 'tooltip' }));
+    addEventListener('scroll', () => point(null), { passive: true });
+    addEventListener('pointerdown', (e) => !e.target.closest?.('.cell') && point(null));
+  }
+  for (const e of $$('#kits .cell.at')) e !== c && e.classList.remove('at');
+  tip.classList.toggle('on', !!c);
+  if (!c) return;
   c.classList.add('at');
+  const gone = ranked && c.x.to === null;
   const x = ranked && c.x.to ? c.x.to : c.x;
-  const change = c.x.to !== undefined;
-  box.replaceChildren(h('h4', null, item(x.id, 24), `${what(x)}${x.n > 1 ? ` ×${x.n}` : ''}`), ...enchants(x.ench).map((l) => h('p', { class: 'ench' }, l)), change ? h('p', { class: c.x.to ? 'turn' : 'out' }, `${t(c.x.to ? 'kits.turn' : 'kits.out')}: ${OUT[c.x.why][lang]}`) : '');
+  const lines = gone ? [] : label(x);
+  if (c.x.to !== undefined) {
+    const tone = c.x.to ? 'gold' : 'red';
+    if (!gone) lines.push([]);
+    lines.push([`${t(c.x.to ? 'kits.turn' : 'kits.out')}:`, tone], [OUT[c.x.why][lang], tone]);
+  }
+  const key = JSON.stringify(lines);
+  if (told !== key) {
+    told = key;
+    tip.replaceChildren(...lines.map(([text, tone]) => h('p', { class: tone ?? '' }, text ?? ' ')));
+  }
+  const r = c.getBoundingClientRect();
+  const [X, Y] = at ? [at.clientX + 24, at.clientY - 24] : [r.right + 8, r.top];
+  const [w, g] = [tip.offsetWidth, tip.offsetHeight];
+  const left = X + w > innerWidth - 10 ? (at ? at.clientX - w - 24 : r.left - w - 8) : X;
+  const within = (v, size, room) => Math.round(Math.max(10, Math.min(room - size - 10, v)));
+  tip.style.transform = `translate(${within(left, w, innerWidth)}px,${within(Y, g, innerHeight)}px)`;
 }
 
 function lay(asked) {
@@ -170,7 +200,7 @@ function turn(on, told) {
   $$('.cell.full', bag).filter((c) => c.x.to !== undefined).forEach((c, n) => {
     const thing = $('.thing', c);
     const x = on && c.x.to ? c.x.to : c.x;
-    const put = () => ($('img', thing).src = `assets/items/${x.id}.png`);
+    const put = () => thing.replaceChildren(...shown(x));
     for (const a of thing.getAnimations()) a.cancel();
     if (still.matches || !told) {
       put();

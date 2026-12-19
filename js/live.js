@@ -50,7 +50,7 @@ function card(g) {
       head(p, 64), called(h('b'), { n: g.n[i] }), g.r ? tier(g.tier[i]) : null, g.test?.[i] ? h('em', null, t('live.test')) : null);
   };
   return h('article', { class: 'match', 'data-m': g.m },
-    h('header', null, item(MODE_ITEM[g.m], 24), h('b', null, t(g.m)), h('span', null, t(g.r ? 'e.ranked' : 'e.unranked')), h('span', { class: 'map' }, mapName(g.map))),
+    h('header', null, item(MODE_ITEM[g.m], 32), h('b', null, t(g.m)), h('span', null, t(g.r ? 'e.ranked' : 'e.unranked')), h('span', { class: 'map' }, mapName(g.map))),
     h('div', { class: 'duel' }, side(0), h('div', { class: 'score' }, h('b', { 'data-i': 0 }, '0'), h('i', null, '–'), h('b', { 'data-i': 1 }, '0')), side(1)),
     h('footer', null, h('span', { class: 'phase' }), h('span', { class: 'time' }), h('span', { class: 'eyes' })));
 }
@@ -125,7 +125,7 @@ function feed() {
     key: (e) => `${e.t}${e.k}${e.a}`,
     make: (e) => {
       const l = line(e);
-      return h('li', { class: l.big ? 'big' : '', 'data-m': e.m }, item(l.icon, 24), h('p', null, h('span', null, l.text), h('small', null, l.tags.filter(Boolean).map((x) => h('span', null, x)), h('time', { 'data-at': e.t }, ago(e.t)))));
+      return h('li', { class: l.big ? 'big' : '', 'data-m': e.m }, item(l.icon, 32), h('p', null, h('span', null, l.text), h('small', null, l.tags.filter(Boolean).map((x) => h('span', null, x)), h('time', { 'data-at': e.t }, ago(e.t)))));
     },
   });
 }

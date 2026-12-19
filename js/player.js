@@ -68,7 +68,7 @@ function put(p) {
     c.setAttribute('aria-pressed', m === tab);
     const played = s.games || s.climb;
     const left = s.tier === TOP_TIER ? t('p.top') : s.points >= 100 ? t('p.test', { t: TIERS[s.tier + 1] }) : t('p.next', { n: 100 - s.points, t: TIERS[s.tier + 1] });
-    if (!c.firstChild) c.append(h('header', null, item(MODE_ITEM[m], 24), h('b', null, t(m))), h('span', { class: 'mt' }), h('span', { class: 'meter' }, h('i')), h('small'), h('dl'));
+    if (!c.firstChild) c.append(h('header', null, item(MODE_ITEM[m], 32), h('b', null, t(m))), h('span', { class: 'mt' }), h('span', { class: 'meter' }, h('i')), h('small'), h('dl'));
     $('.mt', c).replaceChildren(...(played ? [tier(s.tier, true), h('b', null, String(s.points))] : [h('em', null, t('p.unplayed'))]));
     $('.meter i', c).style.transform = `scaleX(${Math.min(1, s.points / 100)})`;
     $('small', c).textContent = played ? left : '';
@@ -84,7 +84,7 @@ function put(p) {
   $('.forming', d).hidden = !list.length;
   const sandy = MODES.map((m) => [m, sand(p, m)]).filter(([, s]) => s.kills + s.deaths);
   $('.sanding', d).hidden = !sandy.length;
-  $('.sandrow', d).replaceChildren(...sandy.map(([m, s]) => h('div', { 'data-m': m }, h('header', null, item(MODE_ITEM[m], 24), h('b', null, t(m))), h('dl', null, [['c.kills', num(s.kills)], ['c.deaths', num(s.deaths)], ['c.kd', ratio(s.kd)], ['c.best', String(s.best)]].map(([k, v]) => h('div', null, h('dt', null, t(k)), h('dd', null, v)))))));
+  $('.sandrow', d).replaceChildren(...sandy.map(([m, s]) => h('div', { 'data-m': m }, h('header', null, item(MODE_ITEM[m], 32), h('b', null, t(m))), h('dl', null, [['c.kills', num(s.kills)], ['c.deaths', num(s.deaths)], ['c.kd', ratio(s.kd)], ['c.best', String(s.best)]].map(([k, v]) => h('div', null, h('dt', null, t(k)), h('dd', null, v)))))));
   const foes = rivals(p).slice(0, 6);
   $('.rivals', d).replaceChildren(...(foes.length ? foes.map((r) => {
     const o = find(r.name);
@@ -95,7 +95,7 @@ function put(p) {
   const all = games(p);
   follow($('.history', d), all.length ? all : [], {
     key: (g) => g.t + g.m,
-    make: (g) => h('li', { class: g.won ? 'won' : 'lost' }, item(MODE_ITEM[g.m], 24), h('span', { class: 'res' }, t(g.won ? 'p.won' : 'p.lost')), h('span', { class: 'sc' }, `${g.mine} – ${g.theirs}`),
+    make: (g) => h('li', { class: g.won ? 'won' : 'lost' }, item(MODE_ITEM[g.m], 32), h('span', { class: 'res' }, t(g.won ? 'p.won' : 'p.lost')), h('span', { class: 'sc' }, `${g.mine} – ${g.theirs}`),
       h('span', { class: 'vs' }, `${t('versus')} `, h('b', null, g.rival || t('hidden')), ' ', tier(g.tier)), h('span', { class: 'mp' }, mapName(g.map)), h('span', { class: 'dl' }, g.left ? t('p.leftGame') : '', h('b', null, `${g.delta >= 0 ? '+' : '−'}${Math.abs(g.delta)}`)), h('time', null, moment(g.t))),
   });
   if (!all.length) $('.history', d).replaceChildren(h('li', { class: 'nodata' }, t('p.noGames')));
@@ -134,7 +134,7 @@ export function versus(na, nb) {
   $('.sheet', d).replaceChildren(h('div', { class: 'ring' }, side(a, 'a'), h('div', { class: 'between' }, h('b', { class: 'vsmark' }, 'VS'), h('p', { class: 'met' }), h('button', { type: 'button', class: 'quiet', onclick: () => seek((o) => (location.hash = `#/vs/${a.n}/${o.n}`), t('v.pick', { n: a.n })) }, h('span', null, t('v.swap')))), side(b, 'b')), h('div', { class: 'scales' }), h('section', { class: 'part' }, h('ol', { class: 'history duo' })));
   raise();
   const [ca, cb] = $$('.corner canvas', d);
-  figure(ca, { skin: a.sk, slim: a.sl, pose: a.pose || 'guard', yaw: 0.42, rim: '#B056FF', follow: false, zoom: 0.92, low: 19.4 }).fall(80);
+  figure(ca, { skin: a.sk, slim: a.sl, pose: a.pose || 'guard', yaw: (a.pose || 'guard') === 'guard' ? 1.16 : 0.42, rim: '#B056FF', follow: false, zoom: 0.92, low: 19.4 }).fall(80);
   figure(cb, { skin: b.sk, slim: b.sl, pose: b.pose || 'guard', yaw: -0.42, rim: '#35BDF5', follow: false, zoom: 0.92, low: 19.4 }).fall(240);
   weigh(a, b);
 }
@@ -151,9 +151,9 @@ function weigh(a, b) {
   $('.scales', d).replaceChildren(...rows.map(([label, x, y, dress, icon, say = (n) => num(n)], i) => {
     const max = Math.max(x, y, 1e-6);
     const end = (p, v, o, c) => h('span', { class: `end ${c}${v > o ? ' more' : ''}` }, h('b', null, dress ? dress(p) : say(v)), h('i', { style: { '--w': v / max, '--d': `${i * 50}ms` } }));
-    return h('div', { class: 'scale' }, end(a, x, y, 'a'), h('span', { class: 'what' }, icon ? item(icon, 24) : null, label), end(b, y, x, 'b'));
+    return h('div', { class: 'scale' }, end(a, x, y, 'a'), h('span', { class: 'what' }, icon ? item(icon, 32) : null, label), end(b, y, x, 'b'));
   }));
-  $('.history', d).replaceChildren(...met.map((g) => h('li', { class: g.won ? 'won' : 'lost' }, item(MODE_ITEM[g.m], 24), h('span', { class: 'res' }, g.won ? name(a) : name(b)), h('span', { class: 'sc' }, `${g.mine} – ${g.theirs}`), h('span', { class: 'mp' }, mapName(g.map)), h('time', null, moment(g.t)))));
+  $('.history', d).replaceChildren(...met.map((g) => h('li', { class: g.won ? 'won' : 'lost' }, item(MODE_ITEM[g.m], 32), h('span', { class: 'res' }, g.won ? name(a) : name(b)), h('span', { class: 'sc' }, `${g.mine} – ${g.theirs}`), h('span', { class: 'mp' }, mapName(g.map)), h('time', null, moment(g.t)))));
   $('.history', d).parentElement.hidden = !met.length;
 }
 

@@ -11,7 +11,10 @@ history, for Crystal, Neth Pot and Sword. Java and Bedrock players share the sam
 - The Minecraft server signs every change and sends it to a small relay, which passes it on to each open page through a
   WebSocket. The page never talks to the game server.
 - `data/snapshot.json` is the last known state. It is what shows while the relay answers, or if it does not.
-- Player figures are drawn from their own skins with WebGL; the item sprites are original (`tools/items.py`).
+- Player figures are drawn from their own skins with WebGL. Items, their glint, labels and official names come from the game
+  itself: `tools/vanilla.py` takes them from an installed Minecraft and draws each one as the inventory does.
+- English by default, Spanish in Spanish-speaking countries: by the computer's clock first, then by the country the relay sees
+  (it answers with the country alone and keeps nothing). The button wins over both.
 
 | File | What it holds |
 | --- | --- |
@@ -35,5 +38,7 @@ Open `http://localhost:8791/?relay=http://127.0.0.1:8788` to listen to a relay o
 ## Credits
 
 Fonts: Big Shoulders Display, Instrument Sans and Tektur, under the SIL Open Font License (texts in `assets/fonts/`).
-Skins are served by Mojang's texture server. Not an official Minecraft product; not approved by or associated with Mojang
-or Microsoft.
+Item textures, the game's font and item names belong to Mojang and are used under the
+[Minecraft Usage Guidelines](https://www.minecraft.net/en-us/usage-guidelines); skins are served by Mojang's texture server.
+
+**Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.**

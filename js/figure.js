@@ -61,40 +61,80 @@ function box(out, [x, y, z], [w, h, d], [u, v], puff) {
   face([x0, y0, z1], [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [u + d + w, v, w, d], [0, -1, 0]);
 }
 
-/** An item as a slab of little cubes, its hold at the origin and its length upwards. */
+/** One pixel of an item as a little square, facing n. Its place in the picture goes along, for the glint. */
+function square(out, q, n, c) {
+  for (const i of [0, 1, 2, 0, 2, 3]) out.push(...q[i], q[i][0] / 16, q[i][1] / 16, ...n, ...c, 1);
+}
+const ink = ({ p, r }) => (x, y) => {
+  const l = r[y]?.[x] ?? '.';
+  if (l === '.') return null;
+  const h = p[l.charCodeAt(0) - 48];
+  return [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16) / 255);
+};
+
+/** An item as the game builds it from its picture: one unit thick, with a side wherever a pixel ends. */
 function slab(name) {
-  const { p, r } = SPRITES[name];
-  const N = r.length;
-  const long = ['netherite_sword', 'diamond_sword', 'bow', 'spear', 'trident'].includes(name);
-  const size = { bow: 0.62, spear: 0.82, trident: 0.82, totem: 0.4, splash_healing: 0.36, end_crystal: 0.5, golden_apple: 0.36 }[name] ?? 0.66;
-  const [hx, hy] = long ? (name === 'bow' ? [15.5, 14.5] : name.endsWith('sword') ? [5.6, 5.4] : [10, 10]) : [12, 2];
-  const a = long ? Math.PI / 4 : 0;
-  const [c, s] = [Math.cos(a), Math.sin(a)];
+  const at = ink(SPRITES[name]);
+  const N = SPRITES[name].r.length;
+  const u = 16 / N;
+  const [f, b] = [8.5, 7.5];
   const out = [];
-  const at = (x, y) => (r[y]?.[x] ?? '.') !== '.';
-  const put = (q, n, col) => {
-    const N3 = [n[0] * c - n[1] * s, n[0] * s + n[1] * c, n[2]];
-    for (const i of [0, 1, 2, 0, 2, 3]) {
-      const [x, y, z] = [(q[i][0] - hx) * size, (q[i][1] - hy) * size, q[i][2] * size];
-      out.push(x * c - y * s, x * s + y * c, z, 0, 0, ...N3, ...col, 1);
-    }
-  };
   for (let j = 0; j < N; j++) {
-    for (let x = 0; x < N; x++) {
-      if (!at(x, j)) continue;
-      const h = p[r[j].charCodeAt(x) - 48];
-      const col = [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16) / 255);
-      const y = N - 1 - j;
-      const t = 0.9;
-      put([[x, y + 1, t], [x, y, t], [x + 1, y, t], [x + 1, y + 1, t]], [0, 0, 1], col);
-      put([[x + 1, y + 1, -t], [x + 1, y, -t], [x, y, -t], [x, y + 1, -t]], [0, 0, -1], col);
-      if (!at(x - 1, j)) put([[x, y + 1, -t], [x, y, -t], [x, y, t], [x, y + 1, t]], [-1, 0, 0], col);
-      if (!at(x + 1, j)) put([[x + 1, y + 1, t], [x + 1, y, t], [x + 1, y, -t], [x + 1, y + 1, -t]], [1, 0, 0], col);
-      if (!at(x, j - 1)) put([[x, y + 1, -t], [x, y + 1, t], [x + 1, y + 1, t], [x + 1, y + 1, -t]], [0, 1, 0], col);
-      if (!at(x, j + 1)) put([[x, y, t], [x, y, -t], [x + 1, y, -t], [x + 1, y, t]], [0, -1, 0], col);
+    for (let i = 0; i < N; i++) {
+      const c = at(i, j);
+      if (!c) continue;
+      const [x, X, y, Y] = [i * u, (i + 1) * u, (N - 1 - j) * u, (N - j) * u];
+      square(out, [[x, Y, f], [x, y, f], [X, y, f], [X, Y, f]], [0, 0, 1], c);
+      square(out, [[X, Y, b], [X, y, b], [x, y, b], [x, Y, b]], [0, 0, -1], c);
+      if (!at(i - 1, j)) square(out, [[x, Y, b], [x, y, b], [x, y, f], [x, Y, f]], [-1, 0, 0], c);
+      if (!at(i + 1, j)) square(out, [[X, Y, f], [X, y, f], [X, y, b], [X, Y, b]], [1, 0, 0], c);
+      if (!at(i, j - 1)) square(out, [[x, Y, b], [x, Y, f], [X, Y, f], [X, Y, b]], [0, 1, 0], c);
+      if (!at(i, j + 1)) square(out, [[x, y, f], [x, y, b], [X, y, b], [X, y, f]], [0, -1, 0], c);
     }
   }
   return new Float32Array(out);
+}
+
+/** The trident is a model of its own: its five boxes, each pixel of its picture where the game puts it. */
+function trident() {
+  const at = ink(SPRITES.trident);
+  const out = [];
+  for (const [tu, tv, x, y, z, w, h, d] of [[0, 6, -0.5, 2, -0.5, 1, 25, 1], [4, 0, -1.5, 0, -0.5, 3, 2, 1], [4, 3, -2.5, -3, -0.5, 1, 4, 1], [0, 0, -0.5, -4, -0.5, 1, 4, 1], [4, 3, 1.5, -3, -0.5, 1, 4, 1]]) {
+    const side = (o, a, b, n, [u, v, W, H]) => {
+      for (let j = 0; j < H; j++) {
+        for (let i = 0; i < W; i++) {
+          const c = at(u + i, v + j);
+          const P = (s, t) => o.map((k, m) => k + a[m] * s + b[m] * t);
+          if (c) square(out, [P(i, j), P(i, j + 1), P(i + 1, j + 1), P(i + 1, j)], n, c);
+        }
+      }
+    };
+    side([x, y, z], [1, 0, 0], [0, 1, 0], [0, 0, -1], [tu + d, tv + d, w, h]);
+    side([x + w, y, z + d], [-1, 0, 0], [0, 1, 0], [0, 0, 1], [tu + 2 * d + w, tv + d, w, h]);
+    side([x, y, z + d], [0, 0, -1], [0, 1, 0], [-1, 0, 0], [tu, tv + d, d, h]);
+    side([x + w, y, z], [0, 0, 1], [0, 1, 0], [1, 0, 0], [tu + d + w, tv + d, d, h]);
+    side([x, y, z + d], [1, 0, 0], [0, 0, -1], [0, -1, 0], [tu + d, tv, w, d]);
+    side([x, y + h, z + d], [1, 0, 0], [0, 0, -1], [0, 1, 0], [tu + d + w, tv, w, d]);
+  }
+  return new Float32Array(out);
+}
+
+/** How the game turns each thing in a hand (third person): turn in degrees, shift, size; and which of them glint. */
+const deg = Math.PI / 180;
+const held = ([x, y, z], [a, b, c], [u, v, w]) => mul(move(a, b, c), mul(turn(x * deg, 0, 0), mul(turn(0, y * deg, 0), mul(turn(0, 0, z * deg), mul(grow(u, v, w), move(-8, -8, -8))))));
+const grow = (x, y, z) => (((o) => ((o[0] = x), (o[5] = y), (o[10] = z), o))(I()));
+const SWORD = [[0, -90, 55], [0, 4, 0.5], [0.85, 0.85, 0.85]];
+const THING = [[0, 0, 0], [0, 3, 1], [0.55, 0.55, 0.55]];
+const HELD = {
+  netherite_sword: { how: SWORD, glint: 1 }, diamond_sword: { how: SWORD, glint: 1 }, totem: { how: THING }, golden_apple: { how: THING }, end_crystal: { how: THING, glint: 1 },
+  bow: { how: [[-80, 260, -40], [-1, -2, 2.5], [0.9, 0.9, 0.9]], left: [[-80, 280, -40], [1, -2, 2.5], [0.9, 0.9, 0.9]], glint: 1 },
+  spear: { how: [[5, 270, -40], [0, 2, 2], [1.7, 1.7, 0.85]], glint: 1 },
+  trident: { how: [[0, 90, 180], [8, -17, 9], [1, 1, 1]], flip: true, glint: 1 },
+};
+function grip(name, left) {
+  const t = HELD[name];
+  const m = mul(turn(Math.PI / 2, 0, 0), mul(turn(0, Math.PI, 0), mul(move(left ? -1 : 1, 2, -10), held(...((left && t.left) || t.how)))));
+  return t.flip ? mul(m, grow(1, -1, -1)) : m;
 }
 
 // ---------------------------------------------------------------------------------------------- how they stand
@@ -104,10 +144,10 @@ const REST = { y: 0, yaw: 0, lean: [0, 0, 0], head: [0, 0, 0], rarm: [0, 0, -0.0
 /** A pose at a moment. Turning a limb by −x brings it forward. `item`: what the right hand holds (or the left: `left`). */
 const POSES = {
   idle: (t) => ({ ...REST, lean: [0.012 * S(t * 1.7), 0, 0], rarm: [0.05 * S(t * 1.1), 0, -0.09 - 0.025 * S(t * 1.7)], larm: [-0.05 * S(t * 1.1), 0, 0.09 + 0.025 * S(t * 1.7)] }),
-  guard: (t) => ({ ...REST, yaw: 0.22, lean: [0.06, 0, 0], y: -0.4 + 0.25 * S(t * 2.1), rarm: [-1.2 + 0.05 * S(t * 2.1), -0.5, 0], larm: [-0.8 + 0.05 * S(t * 2.1 + 0.6), 0.55, 0], rleg: [0.24, 0, -0.05], lleg: [-0.28, 0, 0.05], item: 'netherite_sword' }),
+  guard: (t) => ({ ...REST, yaw: -0.16, lean: [0.06, 0, 0], y: -0.4 + 0.25 * S(t * 2.1), rarm: [-1.2 + 0.05 * S(t * 2.1), -0.5, 0], larm: [-0.8 + 0.05 * S(t * 2.1 + 0.6), 0.55, 0], rleg: [0.24, 0, -0.05], lleg: [-0.28, 0, 0.05], item: 'netherite_sword' }),
   archer: (t) => ({ ...REST, yaw: -0.75, lean: [0, 0, 0.02], head: [0, 0.6, 0], larm: [-1.52 + 0.015 * S(t * 3), 0.05, 0], rarm: [-1.5, 0.62 + 0.04 * S(t * 1.4), 0], rleg: [0.16, 0, -0.06], lleg: [-0.2, 0, 0.06], item: 'bow', left: true }),
-  spear: (t) => ({ ...REST, yaw: -0.5, lean: [-0.05, 0, 0], head: [0.05, 0.4, 0], rarm: [-2.75 + 0.06 * S(t * 2), 0.1, -0.1], larm: [-1.15 + 0.05 * S(t * 2), 0.1, 0], rleg: [0.36, 0, -0.04], lleg: [-0.4, 0, 0.04], item: 'spear', hold: 1.15 }),
-  storm: (t) => ({ ...REST, yaw: 0.12, y: 0.5 + 0.5 * S(t * 1.5), lean: [-0.06, 0, 0], head: [-0.12, 0, 0], rarm: [-3.02, 0, -0.12 + 0.03 * S(t * 2.2)], larm: [-0.1, 0, 0.42 + 0.04 * S(t * 2.2)], rleg: [0.08, 0, -0.06], lleg: [-0.06, 0, 0.08], item: 'trident', hold: 1.5, storm: true }),
+  spear: (t) => ({ ...REST, yaw: -0.85, lean: [0.05, 0, 0], head: [0.05, 0.7, 0], rarm: [-0.95 + 0.05 * S(t * 2), -0.2, 0], larm: [-1.1 + 0.05 * S(t * 2), 0.45, 0], rleg: [0.36, 0, -0.04], lleg: [-0.4, 0, 0.04], item: 'spear', tilt: 0.4 }),
+  storm: (t) => ({ ...REST, yaw: 0.12, y: 0.5 + 0.5 * S(t * 1.5), lean: [-0.06, 0, 0], head: [-0.12, 0, 0], rarm: [-3.02, 0, -0.12 + 0.03 * S(t * 2.2)], larm: [-0.1, 0, 0.42 + 0.04 * S(t * 2.2)], rleg: [0.08, 0, -0.06], lleg: [-0.06, 0, 0.08], item: 'trident', tilt: -1.6, storm: true }),
   totem: (t) => ({ ...REST, y: 0.9 + 0.7 * S(t * 1.6), lean: [-0.08, 0, 0], head: [-0.1, 0, 0], rarm: [-1.55 + 0.05 * S(t * 1.6), -0.42, 0], larm: [-1.55 + 0.05 * S(t * 1.6), 0.42, 0], rleg: [0.16, 0, -0.05], lleg: [0.05, 0, 0.07], item: 'totem', charm: true }),
   win: (t) => ({ ...REST, y: Math.max(0, S(t * 6.2)) * 3.4, lean: [-0.06, 0, 0], head: [-0.16, 0, 0], rarm: [-0.2, 0, -2.62 + 0.2 * S(t * 12.4)], larm: [-0.2, 0, 2.62 + 0.2 * S(t * 12.4)], rleg: [0.15 * S(t * 6.2), 0, -0.1], lleg: [-0.15 * S(t * 6.2), 0, 0.1] }),
   wave: (t) => ({ ...REST, lean: [0, 0, 0.03], head: [0, 0, 0.07 * S(t * 3)], rarm: [-0.1, 0, -2.55 + 0.3 * S(t * 8)], larm: [0.04 * S(t), 0, 0.1] }),
@@ -144,7 +184,7 @@ function setup() {
     void main() { vec4 w = M * vec4(p, 1.); W = w.xyz; N = mat3(M) * n; u = uv; C = c; gl_Position = V * w; }`));
   gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `#version 300 es
     precision highp float; in vec2 u; in vec3 N, W; in vec4 C; out vec4 o;
-    uniform sampler2D T; uniform float textured, shine, dark; uniform vec3 rim, eye;
+    uniform sampler2D T, G; uniform float textured, shine, dark, glint, clock; uniform vec3 rim, eye;
     void main() {
       vec4 a = textured > .5 ? texture(T, u) : C;
       if (a.a < .35) discard;
@@ -152,14 +192,16 @@ function setup() {
       float key = max(dot(n, normalize(vec3(-.5, .7, .75))), 0.), fill = max(dot(n, normalize(vec3(.7, .15, .6))), 0.);
       float back = max(dot(n, normalize(vec3(.85, .35, -.45))), 0.) + .6 * max(dot(n, normalize(vec3(-.9, .2, -.5))), 0.);
       float graze = pow(1. - abs(dot(n, v)), 2.);
-      vec3 col = a.rgb * (.4 + .62 * key + .2 * fill);
+      vec3 col = a.rgb * (textured > .5 ? .4 + .62 * key + .2 * fill : .72 + .5 * key + .2 * fill);
       col *= mix(.5, 1., smoothstep(-1., 13., W.y));
-      col += rim * (back * .55 + graze * .5) * (.65 + shine);
+      col += rim * (back * .55 + graze * .5) * (.65 + shine) * (textured > .5 ? 1. : .22);
+      // the glint of what is enchanted: an eighth of the game's picture over each item, drifting as it does
+      if (glint > .5) col += texture(G, mat2(.985, .174, -.174, .985) * u / 8. + vec2(-clock / 27.5, clock / 7.5)).rgb * .6;
       col = mix(col, vec3(dot(col, vec3(.3, .5, .2))) * vec3(.42, .36, .55), dark);
       o = vec4(min(col, 1.), 1.);
     }`));
   gl.linkProgram(prog);
-  for (const n of ['M', 'V', 'T', 'textured', 'rim', 'eye', 'shine', 'dark']) at[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['M', 'V', 'T', 'G', 'textured', 'rim', 'eye', 'shine', 'dark', 'glint', 'clock']) at[n] = gl.getUniformLocation(prog, n);
   for (const [name, part] of Object.entries(PARTS)) {
     const a = [];
     const b = [];
@@ -168,8 +210,20 @@ function setup() {
     bodies[name] = [mesh(new Float32Array(a)), mesh(new Float32Array(b))];
   }
   gl.enable(gl.DEPTH_TEST);
+  const img = new Image();
+  img.onload = () => {
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.activeTexture(gl.TEXTURE0);
+    shiny = true;
+    figures.forEach((f) => f.once());
+  };
+  img.src = 'assets/items/glint.webp';
   return true;
 }
+let shiny = false;
 
 function mesh(data) {
   const vao = gl.createVertexArray();
@@ -288,7 +342,7 @@ class Figure {
       skin(this.skin);
     }
     if (p.rim) this.aim = hex(p.rim);
-    for (const k of ['slim', 'pose', 'item', 'zoom', 'yaw', 'dark', 'follow', 'low']) if (k in p) this[k] = p[k];
+    for (const k of ['slim', 'pose', 'item', 'zoom', 'yaw', 'dark', 'follow', 'low', 'tilt']) if (k in p) this[k] = p[k];
     this.once();
     return this;
   }
@@ -407,12 +461,17 @@ class Figure {
     gl.uniform1i(at.T, 0);
     for (const layer of [0, 1]) for (const [name, m] of Object.entries(M)) paint(bodies[name][layer], m);
     const item = this.item ?? want.item;
-    if (item && SPRITES[item]) {
-      slabs[item] ??= mesh(slab(item));
+    if (HELD[item]) {
+      slabs[item] ??= mesh(item === 'trident' ? trident() : slab(item));
       const arm = want.left ? arms[1] : arms[0];
-      const side = want.left ? 1 : -1;
       gl.uniform1f(at.textured, 0);
-      paint(slabs[item], mul(M[arm], mul(move(side * 0.9, -9.6, 0.8), mul(turn(Math.PI / 2 + (want.hold ?? 0), 0, 0), turn(0, item === 'totem' ? 0 : Math.PI / 2, 0)))));
+      gl.uniform1f(at.glint, shiny && HELD[item].glint ? 1 : 0);
+      gl.uniform1f(at.clock, t);
+      gl.uniform1i(at.G, 1);
+      const tilt = this.tilt ?? want.tilt ?? 0; // how far the wrist turns it
+      const hold = tilt ? mul(move(0, -10, 0), mul(turn(tilt, 0, 0), move(0, 10, 0))) : I();
+      paint(slabs[item], mul(M[arm], mul(hold, grip(item, want.left))));
+      gl.uniform1f(at.glint, 0);
     }
     // what they stand on: a shadow that shrinks as they rise
     const lift = Math.max(0, n.y + fall);

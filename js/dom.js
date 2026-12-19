@@ -101,7 +101,21 @@ export const MODE_ITEM = { crystal: 'end_crystal', nethpot: 'splash_healing', sw
 export const called = (e, p) => ((e.textContent = name(p)), e.style.setProperty('--n', Math.max(6, name(p).length)), e);
 export const head = (p, size = 36) => h('span', { class: `head${p?.on ? ' on' : ''}`, style: { '--sk': url(p), '--s': `${size}px` }, 'aria-hidden': 'true' });
 export const dressHead = (e, p) => (e.style.setProperty('--sk', url(p)), e.classList.toggle('on', !!p?.on));
-export const item = (id, size = 24, cls = '') => h('img', { class: `item ${cls}`, src: `assets/items/${id}.png`, width: size, height: size, alt: '', loading: 'lazy', decoding: 'async' });
+/** What a slot shows as a solid comes drawn at each size it can have; the rest are the game's own sixteen pixels. */
+const SOLID = new Set(['obsidian', 'glowstone', 'respawn_anchor', 'shield']);
+/** These glint always, enchanted or not. */
+const SHINY = new Set(['end_crystal', 'xp_bottle']);
+export const picture = (id, px = 32) => (SOLID.has(id) ? `assets/items/${id}-${px}.png` : `assets/items/${id}.png`);
+/** An item as the inventory shows it, `size` a whole number of times sixteen. `fit`: the widths it has on narrower screens. */
+export function item(id, size = 32, { shine = false, fit } = {}) {
+  const img = h('img', { class: 'item', src: picture(id, size), width: size, height: size, alt: '', decoding: 'async' });
+  if (SOLID.has(id)) {
+    img.srcset = [32, 48, 64, 96, 128].map((w) => `${picture(id, w)} ${w}w`).join();
+    img.sizes = fit ?? `${size}px`;
+  }
+  if (size < 48 || !(shine || SHINY.has(id))) return img;
+  return h('span', { class: 'glint', style: { '--i': `url(${new URL(picture(id, size), document.baseURI).href})` } }, img);
+}
 
 const LEVEL = ['5', '4', '3', '2', '1'];
 export function tier(n, big) {
@@ -129,7 +143,7 @@ export function form(list, n = 5) {
 export function choice({ label, options, value, pick, cls = '' }) {
   const plate = h('i', { class: 'plate', 'aria-hidden': 'true' });
   const box = h('div', { class: `choice ${cls}`, role: 'radiogroup', 'aria-label': label });
-  const buttons = options.map(({ id, text, icon }) => h('button', { type: 'button', role: 'radio', 'data-id': id, onclick: () => set(id, true) }, icon ? item(icon, 24) : null, h('span', null, text)));
+  const buttons = options.map(({ id, text, icon }) => h('button', { type: 'button', role: 'radio', 'data-id': id, onclick: () => set(id, true) }, icon ? item(icon, 32) : null, h('span', null, text)));
   box.append(plate, ...buttons);
   let now;
   function set(id, told) {

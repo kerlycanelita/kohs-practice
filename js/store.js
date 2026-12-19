@@ -3,7 +3,7 @@
  * change as the server tells it. Everything on the page reads from here and is told what changed.
  */
 const here = ['localhost', '127.0.0.1'].includes(location.hostname);
-const RELAY = (here && new URLSearchParams(location.search).get('relay')) || 'https://kohs-live.pages.dev';
+export const RELAY = (here && new URLSearchParams(location.search).get('relay')) || 'https://kohs-live.pages.dev';
 
 export const MODES = ['crystal', 'nethpot', 'sword'];
 export const TIERS = ['LT5', 'MT5', 'HT5', 'LT4', 'MT4', 'HT4', 'LT3', 'MT3', 'HT3', 'LT2', 'MT2', 'HT2', 'LT1', 'MT1', 'HT1'];
