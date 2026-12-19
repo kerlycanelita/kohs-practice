@@ -12,6 +12,7 @@ const LIGHT = { all: '#C98BFF', crystal: '#C98BFF', nethpot: '#FF7F97', sword: '
 // ---------------------------------------------------------------------------------------------- number one
 
 let champion;
+let eye;
 export function hero(open) {
   const top = board('ranked', 'all')[0];
   const box = $('#inicio');
@@ -22,7 +23,7 @@ export function hero(open) {
     const text = who ? name(who) : t('hero.none');
     word.dataset.n = who ? name(who) : '';
     word.setAttribute('aria-label', text);
-    for (const layer of $$('b', word)) layer.replaceChildren(...[...text].map((c, i) => h('i', { style: { '--i': i } }, c)));
+    for (const layer of $$('b', word)) layer.replaceChildren(...[...text].map((c, i) => h('i', { style: { '--i': i } }, c === ' ' ? '\u00a0' : c)));
     fit();
     const f = figure($('canvas', box), { skin: who?.sk, slim: who?.sl, pose: who?.pose || 'idle', rim: ACCENT.all[0], drag: true, zoom: 0.9, low: 19.5 });
     if (champion == null || changed) f.fall(changed ? 0 : 250);
@@ -45,6 +46,8 @@ export function hero(open) {
   const go = $('.see', box);
   go.hidden = !who?.n;
   go.onclick = () => open(who);
+  // the name keeps clear of what is under it, whatever comes to be written there
+  if (!eye) (eye = new ResizeObserver(() => fit())).observe($('.champion', box));
 }
 
 /** The name as wide as the page allows, whatever its length, and always clear of the numbers under it. */
