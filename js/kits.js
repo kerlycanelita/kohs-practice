@@ -64,12 +64,12 @@ const KITS = {
       i('end_crystal', 64), i(V), i(T), i(T), i(T), i(T), i('shield', 1, { u: 3, m: 1 }), i(X, 64), i('ender_pearl', 16),
       i('obsidian', 64), out('respawn_anchor', 64, 'anchor'), i(T), i(T), i(T), i(T), out(T, 1, 'totem14'), out(T, 1, 'totem14'), i('ender_pearl', 16),
     ],
-    rules: { es: ['14 tótems; 8 si uno de los dos es HT3 o más', '64 nexos', 'Filo I como máximo', 'Sin manzanas encantadas, élitros ni mazo'], en: ['14 totems; 8 if either player is HT3 or above', '64 respawn anchors', 'Sharpness I at most', 'No enchanted apples, elytra or mace'] },
+    rules: { es: ['14 tótems; 8 si uno de los dos es HT3 o más', '64 nexos', 'Filo I y Empuje I como máximo', 'Sin manzanas encantadas, élitros ni mazo'], en: ['14 totems; 8 if either player is HT3 or above', '64 respawn anchors', 'Sharpness I and Knockback I at most', 'No enchanted apples, elytra or mace'] },
   },
   nethpot: {
     armor: set('netherite', keepA, { ff: 4 }), off: i(T),
     slots: [
-      i('netherite_sword', 1, { s: 5, fa: 2, kb: 2, u: 3, m: 1 }, i('netherite_sword', 1, { s: 5, fa: 2, u: 3, m: 1 }), 'kb'), i('golden_apple', 64), i(H), i(H), i(H), i(H), i(S), i(V), i(T),
+      i('netherite_sword', 1, { s: 5, fa: 2, kb: 1, u: 3, m: 1 }, i('netherite_sword', 1, { s: 5, fa: 2, u: 3, m: 1 }), 'kb'), i('golden_apple', 64), i(H), i(H), i(H), i(H), i(S), i(V), i(T),
       i(T), i(H), i(H), i(H), i(H), i('splash_fire', 1, null, i(H), 'fire'), i(H), i('potion_strength', 1, null, i(S), 'drink'), i(V),
       i(X, 64), i(H), i(H), i(H), i(H), i(V), i(S), i(S), i(V),
       i(X, 64), i('splash_fire', 1, null, i(H), 'fire'), i(H), out('ender_pearl', 16, 'pearl'), out('steak', 64, 'food'), i(V), i(S), i(S), out(T, 1, 'totem'),
