@@ -60,7 +60,9 @@ function fit() {
   word.style.fontSize = '100px';
   word.style.letterSpacing = '';
   const w = $('b', word).scrollWidth || 1;
-  const size = Math.max(56, Math.min((wide / w) * 98, innerHeight * 0.5, Math.max(innerWidth * 0.34, innerHeight * 0.26), phone ? 999 : (floor - 124) / 0.8));
+  let size = Math.max(56, Math.min((wide / w) * 98, innerHeight * 0.5, Math.max(innerWidth * 0.34, innerHeight * 0.26), phone ? 999 : (floor - 124) / 0.8));
+  // browsers that draw without a graphics card smear gradient letters a little over 324 px: stay out of there
+  if (size > 318 && size < 400) size = 318;
   word.style.fontSize = `${size}px`;
   word.style.top = phone ? '' : `${floor - 24 - size * 0.4 - stage.clientHeight / 2}px`;
   // a short name opens up, so that whoever stands in front does not hide it
