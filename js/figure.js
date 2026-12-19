@@ -295,6 +295,7 @@ class Figure {
 
   /** A pose for a while, then the one before. */
   play(pose, ms) {
+    if (still.matches) return;
     this.act = { pose, until: performance.now() + ms };
     wake();
   }
@@ -350,7 +351,7 @@ class Figure {
     const t = still.matches ? 0.4 : (ms - this.born) / 1000;
     if (this.act && ms > this.act.until) this.act = null;
     const want = (POSES[this.act?.pose ?? this.pose] ?? POSES.idle)(t);
-    const k = this.seen ? 1 - Math.exp(-dt * 8) : 1;
+    const k = this.seen && !still.matches ? 1 - Math.exp(-dt * 8) : 1;
     this.seen = true;
     const n = this.now;
     n.y = near(n.y, want.y, k);
@@ -469,7 +470,8 @@ function loop(ms) {
     f.draw(ms, dt);
     any ||= f.visible;
   }
-  running = any && !document.hidden && !still.matches;
+  // with motion reduced nobody asks for another frame, except who could not be drawn in this one
+  running = !document.hidden && ((any && !still.matches) || list.some((f) => f.dirty));
   if (running) requestAnimationFrame(loop);
 }
 document.addEventListener('visibilitychange', () => !document.hidden && wake());
