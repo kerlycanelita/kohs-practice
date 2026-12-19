@@ -59,12 +59,12 @@ const KITS = {
   crystal: {
     armor: set('netherite', keepA, { ff: 4 }, { p: 0, bp: 4 }), off: i(T),
     slots: [
-      i('netherite_sword', 1, { s: 1, sw: 3, u: 3, m: 1 }), i('obsidian', 64), i('end_crystal', 64), i('respawn_anchor', 64), i('glowstone', 64), i(T), i('netherite_pickaxe', 1, { e: 5, u: 3, m: 1 }), i('golden_apple', 64), i('ender_pearl', 16),
+      i('netherite_sword', 1, { s: 5, kb: 1, u: 3, m: 1 }), i('obsidian', 64), i('end_crystal', 64), i('respawn_anchor', 64), i('glowstone', 64), i(T), i('netherite_pickaxe', 1, { e: 5, u: 3, m: 1 }), i('golden_apple', 64), i('ender_pearl', 16),
       i('slow_arrow', 64), i(S), i(T), i(T), i(T), i(T), i('crossbow', 1, { qc: 3, ms: 1, u: 3, m: 1 }), i(X, 64), i('ender_pearl', 16),
       i('end_crystal', 64), i(V), i(T), i(T), i(T), i(T), i('shield', 1, { u: 3, m: 1 }), i(X, 64), i('ender_pearl', 16),
       i('obsidian', 64), out('respawn_anchor', 64, 'anchor'), i(T), i(T), i(T), i(T), out(T, 1, 'totem14'), out(T, 1, 'totem14'), i('ender_pearl', 16),
     ],
-    rules: { es: ['14 tótems; 8 si uno de los dos es HT3 o más', '64 nexos', 'Filo I y Empuje I como máximo', 'Sin manzanas encantadas, élitros ni mazo'], en: ['14 totems; 8 if either player is HT3 or above', '64 respawn anchors', 'Sharpness I and Knockback I at most', 'No enchanted apples, elytra or mace'] },
+    rules: { es: ['14 tótems; 8 si uno de los dos es HT3 o más', '64 nexos', 'Empuje I como máximo', 'Sin manzanas encantadas, élitros ni mazo'], en: ['14 totems; 8 if either player is HT3 or above', '64 respawn anchors', 'Knockback I at most', 'No enchanted apples, elytra or mace'] },
   },
   nethpot: {
     armor: set('netherite', keepA, { ff: 4 }), off: i(T),
