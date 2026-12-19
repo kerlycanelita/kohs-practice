@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- The picture shown when the page is shared: open it at 1200 x 630 and photograph it into assets/img/og.jpg -->
+<html lang="en"><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="css/app.css">
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; }
+  #w { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font: 700 322px/.8 Display; letter-spacing: -.012em; text-transform: uppercase; white-space: nowrap; }
+  #w b { display: block; padding: .13em 0; background: linear-gradient(178deg, #fff 12%, var(--glow) 60%, #b056ff 96%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .f { position: absolute; bottom: 96px; width: 420px; height: 560px; }
+  #a { left: 390px; bottom: 74px; height: 600px; } #b { left: 60px; } #c { right: 60px; }
+  #foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 22px; padding: 18px 46px 20px; background: linear-gradient(transparent, rgb(6 3 11 / .9) 40%); font: 700 42px/1 Display; }
+  #foot img { width: 64px; height: 64px; } #foot span { color: var(--glow); } #foot em { margin-left: auto; font-style: normal; }
+</style>
+<canvas id="geode"></canvas><div id="w"><b>Practice</b></div>
+<canvas class="f" id="b"></canvas><canvas class="f" id="c"></canvas><canvas class="f" id="a"></canvas>
+<div id="foot"><img src="assets/brand/favicon.png" alt=""><div>KoHs <span>Practice</span></div><em>Live leaderboards</em></div>
+<script type="module">
+  import { figure } from '../js/figure.js';
+  import { geode, tint } from '../js/geode.js';
+  import { board, listen, start } from '../js/store.js';
+  geode(document.querySelector('#geode')); tint('#B056FF', '#5B2EB8');
+  listen(() => {
+    const [a, b, c] = board('ranked', 'all').map((r) => r.p);
+    figure(document.querySelector('#a'), { skin: a.sk, slim: a.sl, pose: 'guard', rim: '#FFCF5A', follow: false, zoom: 0.94, low: 20 });
+    figure(document.querySelector('#b'), { skin: b.sk, slim: b.sl, pose: 'archer', rim: '#DCE1EE', follow: false, zoom: 0.86, low: 19 });
+    figure(document.querySelector('#c'), { skin: c.sk, slim: c.sl, pose: 'totem', rim: '#E6A46A', follow: false, zoom: 0.86, low: 19 });
+  });
+  start();
+</script></html>

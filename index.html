@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://textures.minecraft.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://kohs-live.pages.dev wss://kohs-live.pages.dev http://127.0.0.1:* ws://127.0.0.1:*; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KoHs Practice · Clasificación en vivo</title>
+<meta name="description" content="Clasificación en vivo de KoHs Practice: rangos, puntos, kills y partidas de Crystal, Neth Pot y Sword en cuanto pasan. Java y Bedrock en kohssmp.lat.">
+<meta name="theme-color" content="#07030d">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KoHs Practice">
+<meta property="og:title" content="KoHs Practice · Clasificación en vivo">
+<meta property="og:description" content="Rangos, puntos, kills y partidas en cuanto pasan. Crystal, Neth Pot y Sword.">
+<meta property="og:url" content="https://kerlycanelita.github.io/kohs-practice/">
+<meta property="og:image" content="https://kerlycanelita.github.io/kohs-practice/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://kerlycanelita.github.io/kohs-practice/">
+<link rel="icon" type="image/png" href="assets/brand/favicon.png">
+<link rel="preload" href="assets/fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://textures.minecraft.net" crossorigin>
+<link rel="preconnect" href="https://kohs-live.pages.dev" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#ranking" data-t="skip">Saltar al contenido</a>
+<canvas id="geode" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="brand" href="#inicio"><img src="assets/brand/favicon.png" width="40" height="40" alt=""><b>KoHs</b><span>Practice</span></a>
+  <nav>
+    <a href="#ranking" data-t="rank">Clasificación</a>
+    <a href="#vivo" data-t="live">En vivo</a>
+    <a href="#rangos" data-t="ladder">Rangos</a>
+    <a href="#kits" data-t="kits">Kits</a>
+    <a href="#actividad" data-t="activity">Actividad</a>
+  </nav>
+  <div class="aside">
+    <span class="pulse" data-is="wait"><i></i><span></span></span>
+    <button type="button" class="seek" data-seek data-t-label="search">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m13 13 5 5" stroke="currentColor" stroke-width="2"/></svg>
+      <span data-t="search">Buscar jugador</span><kbd>Ctrl K</kbd>
+    </button>
+    <button type="button" id="lang" class="lang"><span data-t="lang">English</span></button>
+  </div>
+</header>
+
+<main>
+  <section id="inicio" class="hero" data-t-label="hero.one">
+    <div class="stage">
+      <h1 class="name"><b class="fill"></b><b class="edge" aria-hidden="true"></b></h1>
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="champion">
+      <p class="crowned"><b data-t="hero.one">Número uno</b><span class="champion-tier"></span></p>
+      <dl>
+        <div><dd data-v="climb">0</dd><dt data-t="hero.climb">puntos</dt></div>
+        <div><dd data-v="wins">0</dd><dt data-t="hero.wins">victorias</dt></div>
+        <div><dd data-v="rate">0 %</dd><dt data-t="hero.rate">de sus partidas ganadas</dt></div>
+        <div><dd data-v="best">0</dd><dt data-t="hero.best">mejor racha</dt></div>
+      </dl>
+      <button type="button" class="solid see" hidden><span data-t="hero.see">Ver su perfil</span></button>
+    </div>
+    <ul class="nowline">
+      <li class="pulse" data-is="wait"><i></i><span></span></li>
+      <li><b data-now="on">0</b><span data-t="now.on">en línea</span></li>
+      <li><b data-now="fight">0</b><span data-t="now.fight">peleando</span></li>
+      <li><b data-now="queue">0</b><span data-t="now.queue">buscando rival</span></li>
+      <li><b data-now="games">0</b><span data-t="now.games">partidas hoy</span></li>
+      <li><b data-now="kills">0</b><span data-t="now.kills">kills hoy en el Sandbox</span></li>
+    </ul>
+  </section>
+
+  <section id="ranking">
+    <header><h2 data-t="rank">Clasificación</h2><p data-t="rank.lead">Cada victoria, cada kill y cada punto llegan aquí en cuanto pasan.</p></header>
+    <div class="tools"></div>
+    <div class="podium"></div>
+    <div class="board">
+      <div class="cols" aria-hidden="true" hidden></div>
+      <div class="rows" role="list"></div>
+      <div class="empty" hidden></div>
+    </div>
+  </section>
+
+  <section id="vivo">
+    <header><h2 data-t="live">En vivo</h2><p data-t="live.lead">Las partidas que se juegan ahora mismo y lo último que ha pasado.</p></header>
+    <div class="both">
+      <div class="playing">
+        <div class="games"></div>
+        <div class="nogames" hidden></div>
+        <div class="sands"></div>
+      </div>
+      <aside class="lately">
+        <h3 data-t="live.feed">Lo último</h3>
+        <ol class="feed"></ol>
+        <p class="nofeed" data-t="live.feedNone" hidden></p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="rangos">
+    <header><h2 data-t="ladder">Rangos</h2><p data-t="ladder.lead">Quince peldaños, de LT5 a HT1.</p></header>
+    <div class="tools"></div>
+    <p class="here"></p>
+    <ol class="ladder"></ol>
+    <ul class="how">
+      <li class="rise-me"><b data-t="ladder.1">Gana puntos</b><p data-t="ladder.1b"></p></li>
+      <li class="rise-me"><b data-t="ladder.2">Pasa el test</b><p data-t="ladder.2b"></p></li>
+      <li class="rise-me"><b data-t="ladder.3">Nunca bajas</b><p data-t="ladder.3b"></p></li>
+    </ul>
+  </section>
+
+  <section id="kits">
+    <header><h2 data-t="kits">Kits</h2><p data-t="kits.lead"></p></header>
+    <div class="tools"></div>
+    <div class="kit">
+      <div class="bag"></div>
+      <div class="notes"><div class="about" aria-live="polite"></div><div class="rules"></div></div>
+    </div>
+  </section>
+
+  <section id="actividad">
+    <header><h2 data-t="activity">Actividad</h2><p data-t="act.lead"></p></header>
+    <ul class="totals">
+      <li><b data-a="games">0</b><span data-t="act.games">partidas</span></li>
+      <li><b data-a="rounds">0</b><span data-t="act.rounds">rondas</span></li>
+      <li><b data-a="kills">0</b><span data-t="act.kills">kills en el Sandbox</span></li>
+      <li><b data-a="players">0</b><span data-t="act.players">jugadores</span></li>
+    </ul>
+    <div class="charts">
+      <figure class="rise-me"><figcaption data-t="act.days"></figcaption><div data-chart="days"></div></figure>
+      <figure class="rise-me"><figcaption data-t="act.dayKills"></figcaption><div data-chart="kills"></div></figure>
+      <figure class="rise-me"><figcaption data-t="act.dayPlayers"></figcaption><div data-chart="people"></div></figure>
+      <figure class="rise-me"><figcaption><span data-t="act.hours"></span><small data-t="act.hoursSub"></small></figcaption><div data-chart="hours"></div></figure>
+      <figure class="rise-me"><figcaption data-t="act.maps"></figcaption><div data-chart="maps"></div></figure>
+      <figure class="rise-me"><figcaption data-t="act.modes"></figcaption><div data-chart="modes"></div></figure>
+    </div>
+    <p class="tabled"><button type="button" class="quiet astable"></button></p>
+    <div class="daytable" hidden></div>
+  </section>
+
+  <section id="jugar">
+    <div class="come">
+      <canvas aria-hidden="true"></canvas>
+      <div>
+        <h2 data-t="play.title">Entra y busca tu sitio</h2>
+        <p data-t="play.lead"></p>
+        <div class="ips">
+          <button type="button" class="ip" data-copy="kohssmp.lat"><small data-t="play.java">Java</small><b>kohssmp.lat</b><span data-t="copy">Copiar</span></button>
+          <button type="button" class="ip" data-copy="kohssmp.lat:33498"><small data-t="play.bedrock">Bedrock</small><b>kohssmp.lat<i>:33498</i></b><span data-t="copy">Copiar</span></button>
+        </div>
+        <p class="ways"><a class="quiet" href="https://discord.gg/dAe4hy7VeE" rel="noopener" target="_blank"><span data-t="play.discord">Discord</span></a><span data-t="play.web"></span></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><img src="assets/brand/favicon.png" width="32" height="32" alt=""><p data-t="foot.note"></p></footer>
+
+<dialog id="player" data-t-label="c.player"><button type="button" class="close" data-t-label="p.close">×</button><div class="sheet"></div></dialog>
+<dialog id="find" data-t-label="search"></dialog>
+<div class="toasts" aria-live="polite"></div>
+<noscript><p class="noscript">Esta página necesita JavaScript para mostrar la clasificación en vivo.</p></noscript>
+</body>
+</html>
