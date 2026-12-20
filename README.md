@@ -33,7 +33,8 @@ python -m http.server 8791
 ```
 
 Open `http://localhost:8791/?relay=http://127.0.0.1:8788` to listen to a relay of your own.
-`tools/audit.js` finds words that are cut or overlap; `tools/og.html` draws the sharing picture.
+`tools/audit.js` finds words that are cut or overlap; `tools/og.html` draws the sharing picture (`assets/img/og-<n>.jpg`: a new picture needs a new name, as Discord keeps
+them by address).
 
 ## Credits
 

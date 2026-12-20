@@ -1,28 +1,54 @@
 <!doctype html>
-<!-- The picture shown when the page is shared: open it at 1200 x 630 and photograph it into assets/img/og.jpg -->
+<!-- The picture shown when the page is shared. Open it at 1200 x 630 and photograph it into assets/img/og-<n>.jpg, then
+     point og:image at the new name: Discord keeps a picture by its address, so a new picture needs a new name. -->
 <html lang="en"><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="css/app.css">
 <style>
-  body { width: 1200px; height: 630px; overflow: hidden; position: relative; }
-  #w { position: absolute; left: 0; right: 0; top: -5px; text-align: center; font: 700 322px/1.3 Display; letter-spacing: -.012em; text-transform: uppercase; white-space: nowrap; }
-  #w b { display: block; background: linear-gradient(178deg, #fff 12%, var(--glow) 60%, #b056ff 96%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .f { position: absolute; bottom: 96px; width: 420px; height: 560px; }
-  #a { left: 290px; bottom: 74px; width: 660px; height: 600px; } #b { left: 60px; } #c { right: 60px; }
-  #foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 22px; padding: 18px 46px 20px; background: linear-gradient(transparent, rgb(6 3 11 / .9) 40%); font: 700 42px/1 Display; }
-  #foot img { width: 64px; height: 64px; } #foot span { color: var(--glow); } #foot em { margin-left: auto; font-style: normal; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #06030b; }
+  body { position: relative; }
+  #geode { position: absolute; inset: 0; }
+  #glow { position: absolute; inset: 0; background: radial-gradient(60% 70% at 50% 62%, rgb(176 86 255 / .28), transparent 70%); }
+  #w { position: absolute; left: 0; right: 0; top: 22px; text-align: center; font: 700 300px/1.3 Display; letter-spacing: .01em; text-transform: uppercase; white-space: nowrap; }
+  #w b { display: block; background: linear-gradient(178deg, #fff 10%, #d9b8ff 45%, #b056ff 92%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .f { position: absolute; }
+  #a { left: 330px; top: 52px; width: 540px; height: 520px; }
+  #b { left: 30px; top: 108px; width: 420px; height: 450px; }
+  #c { right: 40px; top: 118px; width: 400px; height: 440px; }
+  #live { position: absolute; left: 40px; top: 34px; display: flex; align-items: center; gap: 12px; padding: 10px 20px 10px 16px; font: 700 30px/1 Display; letter-spacing: .06em; color: #fff;
+    background: rgb(10 5 18 / .78); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+  #live i { width: 16px; height: 16px; border-radius: 50%; background: #62e6a4; box-shadow: 0 0 14px #62e6a4; }
+  #foot { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; display: flex; align-items: center; gap: 30px; padding: 0 40px;
+    background: linear-gradient(rgb(6 3 11 / 0), rgb(6 3 11 / .94) 38%); font: 700 40px/1 Display; color: #fff; }
+  #foot .brand { display: flex; align-items: center; gap: 16px; }
+  #foot .brand img { width: 60px; height: 60px; }
+  #foot .brand span { color: #c98bff; }
+  #modes { display: flex; gap: 26px; margin-left: auto; font: 700 30px/1 Text; color: #e8defa; }
+  #modes span { display: flex; align-items: center; gap: 10px; }
+  #modes img { width: 40px; height: 40px; image-rendering: pixelated; }
+  #ip { margin-left: 34px; padding-left: 34px; border-left: 2px solid rgb(206 180 255 / .25); font: 700 40px/1 Display; }
+  #ip small { display: block; font: 400 20px/1.2 Text; color: #b9adcf; margin-bottom: 4px; letter-spacing: .02em; }
 </style>
-<canvas id="geode"></canvas><div id="w"><b>Practice</b></div>
+<canvas id="geode"></canvas><div id="glow"></div><div id="w"><b>Practice</b></div>
 <canvas class="f" id="b"></canvas><canvas class="f" id="c"></canvas><canvas class="f" id="a"></canvas>
-<div id="foot"><img src="assets/brand/favicon.png" alt=""><div>KoHs <span>Practice</span></div><em>Live leaderboards</em></div>
+<div id="live"><i></i>LIVE LEADERBOARDS</div>
+<div id="foot">
+  <div class="brand"><img src="assets/brand/favicon.png" alt=""><div>KoHs <span>Practice</span></div></div>
+  <div id="modes"><span><img src="assets/items/end_crystal.png" alt="">Crystal</span><span><img src="assets/items/splash_healing.png" alt="">Neth Pot</span><span><img src="assets/items/diamond_sword.png" alt="">Sword</span></div>
+  <div id="ip"><small>Java &amp; Bedrock</small>kohssmp.lat</div>
+</div>
 <script type="module">
   import { figure } from '../js/figure.js';
   import { geode, tint } from '../js/geode.js';
   import { board, listen, start } from '../js/store.js';
   geode(document.querySelector('#geode')); tint('#B056FF', '#5B2EB8');
+  let drawn = false;
   listen(() => {
-    const [a, b, c] = board('ranked', 'all').map((r) => r.p);
-    figure(document.querySelector('#a'), { skin: a.sk, slim: a.sl, pose: 'guard', rim: '#FFCF5A', follow: false, zoom: 0.94, low: 20 });
-    figure(document.querySelector('#b'), { skin: b.sk, slim: b.sl, pose: 'archer', rim: '#DCE1EE', follow: false, zoom: 0.86, low: 19 });
-    figure(document.querySelector('#c'), { skin: c.sk, slim: c.sl, pose: 'totem', rim: '#E6A46A', follow: false, zoom: 0.86, low: 19 });
+    const top = board('ranked', 'all').map((r) => r.p);
+    if (top.length < 3 || drawn) return;
+    drawn = true;
+    const [a, b, c] = top;
+    figure(document.querySelector('#a'), { skin: a.sk, slim: a.sl, pose: 'guard', rim: '#FFCF5A', follow: false, zoom: 0.9, low: 20 });
+    figure(document.querySelector('#b'), { skin: b.sk, slim: b.sl, pose: 'archer', yaw: 0.15, rim: '#DCE1EE', follow: false, zoom: 0.84, low: 19 });
+    figure(document.querySelector('#c'), { skin: c.sk, slim: c.sl, pose: 'totem', yaw: -0.35, rim: '#E6A46A', follow: false, zoom: 0.84, low: 19 });
   });
   start();
 </script></html>
